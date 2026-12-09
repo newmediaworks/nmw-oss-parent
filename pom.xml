@@ -28,8 +28,9 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
   <packaging>pom</packaging>
 
   <properties>
-    <!-- Must be set to ${git.commit.time} for snapshots or ISO 8601 timestamp for releases. -->
-    <project.build.outputTimestamp>${git.commit.time}</project.build.outputTimestamp>
+    <ao.outputTimestamp>${git.commit.time}</ao.outputTimestamp>
+    <!-- Must be set to ${ao.outputTimestamp} for snapshots or ISO 8601 timestamp for releases. -->
+    <project.build.outputTimestamp>${ao.outputTimestamp}</project.build.outputTimestamp>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <!-- Extensions -->
@@ -132,7 +133,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         colordiff \
           <(mvn fr.jcgay.maven.plugins:buildplan-maven-plugin:list -PPOST-SNAPSHOT | sed -E -e 's/ +\| / | /g') \ <(mvn fr.jcgay.maven.plugins:buildplan-maven-plugin:list -PPOST-SNAPSHOT,development | sed -E -e 's/ +\| / | /g') -->
     <pgpverify-check.phase>validate</pgpverify-check.phase>
-    <git.commit.time.phase>validate</git.commit.time.phase>
+    <ao.outputTimestamp.phase>validate</ao.outputTimestamp.phase>
     <enforce-jdk.phase>validate</enforce-jdk.phase>
     <enforce-maven.phase>validate</enforce-maven.phase>
     <enforce-project.build.outputTimestamp-iso8601.phase>validate</enforce-project.build.outputTimestamp-iso8601.phase>
@@ -141,7 +142,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
     <require-javadoc.breadcrumbs.phase>validate</require-javadoc.breadcrumbs.phase>
     <require-development-is-snapshot-version.phase>validate</require-development-is-snapshot-version.phase>
     <audit-dependencies.phase>validate</audit-dependencies.phase>
-    <enforce-git.commit.time.phase>validate</enforce-git.commit.time.phase>
+    <enforce-ao.outputTimestamp.phase>validate</enforce-ao.outputTimestamp.phase>
     <verify-no-java-in-src.phase>validate</verify-no-java-in-src.phase>
     <verify-java-in-src.phase>validate</verify-java-in-src.phase>
     <check-if-need-maven.gpg.skip.phase>validate</check-if-need-maven.gpg.skip.phase>
@@ -1835,7 +1836,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <groupId>io.github.git-commit-id</groupId><artifactId>git-commit-id-maven-plugin</artifactId>
         <executions>
           <execution>
-            <id>git.commit.time</id><phase>${git.commit.time.phase}</phase><goals><goal>revision</goal></goals>
+            <id>ao.outputTimestamp</id><phase>${ao.outputTimestamp.phase}</phase><goals><goal>revision</goal></goals>
             <configuration>
               <skipPoms>false</skipPoms>
               <dateFormat>yyyy-MM-dd'T'HH:mm:ss'Z'</dateFormat>
@@ -2181,16 +2182,16 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId>
         <executions>
           <!--
-            Verify ${project.build.outputTimestamp} equals ${git.commit.time} to ensure
-            ${project.build.outputTimestamp} is properly set back to ${git.commit.time} after releases. -->
+            Verify ${project.build.outputTimestamp} equals ${ao.outputTimestamp} to ensure
+            ${project.build.outputTimestamp} is properly set back to ${ao.outputTimestamp} after releases. -->
           <execution>
-            <id>enforce-git.commit.time</id><phase>${enforce-git.commit.time.phase}</phase><goals><goal>run</goal></goals>
+            <id>enforce-ao.outputTimestamp</id><phase>${enforce-ao.outputTimestamp.phase}</phase><goals><goal>run</goal></goals>
             <configuration>
               <target>
                 <condition property="outputTimestampIsCommitTime">
-                  <equals arg1="${project.build.outputTimestamp}" arg2="${git.commit.time}" forcestring="true" />
+                  <equals arg1="${project.build.outputTimestamp}" arg2="${ao.outputTimestamp}" forcestring="true" />
                 </condition>
-                <fail unless="outputTimestampIsCommitTime" message="Property 'project.build.outputTimestamp' must be set to $${git.commit.time} except during release: &quot;${project.build.outputTimestamp}&quot; != &quot;${git.commit.time}&quot;" />
+                <fail unless="outputTimestampIsCommitTime" message="Property 'project.build.outputTimestamp' must be set to $${ao.outputTimestamp} except during release: &quot;${project.build.outputTimestamp}&quot; != &quot;${ao.outputTimestamp}&quot;" />
               </target>
             </configuration>
           </execution>
@@ -3483,13 +3484,16 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <!-- Flag that lets other places know this profile is active -->
         <development.active>true</development.active>
 
+        <!-- Non-reproducible local development builds to aid in cache busting like in ao-servlet-last-modified -->
+        <project.build.outputTimestamp>${maven.build.timestamp}</project.build.outputTimestamp>
+
         <!-- devMode and negated notDevMode flags, enabled in "development" profile, enforced must be disabled in "publish" profile -->
         <devMode>true</devMode>
         <notDevMode>false</notDevMode>
 
         <!-- Skip many steps for quick development builds (unless reactivated in "jenkins" or "jenkins-deploy" profiles below  -->
         <!-- <pgpverify-check.phase>validate</pgpverify-check.phase> -->
-        <!-- <git.commit.time.phase>validate</git.commit.time.phase> -->
+        <!-- <ao.outputTimestamp.phase>validate</ao.outputTimestamp.phase> -->
         <enforce-jdk.phase>none</enforce-jdk.phase>
         <enforce-maven.phase>none</enforce-maven.phase>
         <enforce-project.build.outputTimestamp-iso8601.phase>none</enforce-project.build.outputTimestamp-iso8601.phase>
@@ -3498,7 +3502,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <require-javadoc.breadcrumbs.phase>none</require-javadoc.breadcrumbs.phase>
         <!-- <require-development-is-snapshot-version.phase>validate</require-development-is-snapshot-version.phase> -->
         <audit-dependencies.phase>none</audit-dependencies.phase>
-        <enforce-git.commit.time.phase>none</enforce-git.commit.time.phase>
+        <enforce-ao.outputTimestamp.phase>none</enforce-ao.outputTimestamp.phase>
         <verify-no-java-in-src.phase>none</verify-no-java-in-src.phase>
         <verify-java-in-src.phase>none</verify-java-in-src.phase>
         <check-if-need-maven.gpg.skip.phase>none</check-if-need-maven.gpg.skip.phase>
@@ -3665,9 +3669,12 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <!-- Flag that lets other places know this profile is active -->
         <jenkins.active>true</jenkins.active>
 
+        <!-- While Jenkins development builds remain reproducible  -->
+        <ao.outputTimestamp>${git.commit.time}</ao.outputTimestamp>
+
         <!-- Only done in "Build" phase -->
         <!-- <pgpverify-check.phase>validate</pgpverify-check.phase> -->
-        <!-- <git.commit.time.phase>validate</git.commit.time.phase> -->
+        <!-- <ao.outputTimestamp.phase>validate</ao.outputTimestamp.phase> -->
         <enforce-jdk.phase>validate</enforce-jdk.phase>
         <enforce-maven.phase>validate</enforce-maven.phase>
         <enforce-project.build.outputTimestamp-iso8601.phase>validate</enforce-project.build.outputTimestamp-iso8601.phase>
@@ -3676,7 +3683,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <require-javadoc.breadcrumbs.phase>validate</require-javadoc.breadcrumbs.phase>
         <!-- <require-development-is-snapshot-version.phase>validate</require-development-is-snapshot-version.phase> -->
         <audit-dependencies.phase>validate</audit-dependencies.phase>
-        <enforce-git.commit.time.phase>validate</enforce-git.commit.time.phase>
+        <enforce-ao.outputTimestamp.phase>validate</enforce-ao.outputTimestamp.phase>
         <verify-no-java-in-src.phase>validate</verify-no-java-in-src.phase>
         <verify-java-in-src.phase>validate</verify-java-in-src.phase>
         <check-if-need-maven.gpg.skip.phase>validate</check-if-need-maven.gpg.skip.phase>
@@ -3758,7 +3765,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
 
         <!-- Only done in "Build" phase on deployJdk-->
         <!-- <pgpverify-check.phase>validate</pgpverify-check.phase> -->
-        <!-- <git.commit.time.phase>validate</git.commit.time.phase> -->
+        <!-- <ao.outputTimestamp.phase>validate</ao.outputTimestamp.phase> -->
         <!-- <enforce-jdk.phase>validate</enforce-jdk.phase> -->
         <enforce-maven.phase>none</enforce-maven.phase>
         <enforce-project.build.outputTimestamp-iso8601.phase>none</enforce-project.build.outputTimestamp-iso8601.phase>
@@ -3767,7 +3774,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <require-javadoc.breadcrumbs.phase>none</require-javadoc.breadcrumbs.phase>
         <require-development-is-snapshot-version.phase>none</require-development-is-snapshot-version.phase>
         <audit-dependencies.phase>none</audit-dependencies.phase>
-        <enforce-git.commit.time.phase>none</enforce-git.commit.time.phase>
+        <enforce-ao.outputTimestamp.phase>none</enforce-ao.outputTimestamp.phase>
         <verify-no-java-in-src.phase>none</verify-no-java-in-src.phase>
         <verify-java-in-src.phase>none</verify-java-in-src.phase>
         <check-if-need-maven.gpg.skip.phase>none</check-if-need-maven.gpg.skip.phase>
@@ -3806,7 +3813,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
 
         <!-- Only done in "Build" phase -->
         <!-- <pgpverify-check.phase>validate</pgpverify-check.phase> -->
-        <!-- <git.commit.time.phase>validate</git.commit.time.phase> -->
+        <!-- <ao.outputTimestamp.phase>validate</ao.outputTimestamp.phase> -->
         <enforce-jdk.phase>none</enforce-jdk.phase>
         <enforce-maven.phase>none</enforce-maven.phase>
         <enforce-project.build.outputTimestamp-iso8601.phase>none</enforce-project.build.outputTimestamp-iso8601.phase>
@@ -3815,7 +3822,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <require-javadoc.breadcrumbs.phase>none</require-javadoc.breadcrumbs.phase>
         <require-development-is-snapshot-version.phase>none</require-development-is-snapshot-version.phase>
         <audit-dependencies.phase>none</audit-dependencies.phase>
-        <enforce-git.commit.time.phase>none</enforce-git.commit.time.phase>
+        <enforce-ao.outputTimestamp.phase>none</enforce-ao.outputTimestamp.phase>
         <verify-no-java-in-src.phase>none</verify-no-java-in-src.phase>
         <verify-java-in-src.phase>none</verify-java-in-src.phase>
         <check-if-need-maven.gpg.skip.phase>none</check-if-need-maven.gpg.skip.phase>
@@ -3897,10 +3904,10 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
         <!--
           maven-release-plugin release:prepare puts an ISO 8601 timestamp into ${project.build.outputTimestamp}.
           This is useful in support of reproducible releases without a dependency on the Git repository.
-          Correspondingly, disable the generation of the ${git.commit.time} property.
+          Correspondingly, disable the generation of the ${ao.outputTimestamp} property.
         -->
-        <git.commit.time.phase>none</git.commit.time.phase>
-        <enforce-git.commit.time.phase>none</enforce-git.commit.time.phase>
+        <ao.outputTimestamp.phase>none</ao.outputTimestamp.phase>
+        <enforce-ao.outputTimestamp.phase>none</enforce-ao.outputTimestamp.phase>
         <attach-sources.phase>package</attach-sources.phase>
         <attach-test-sources.phase>package</attach-test-sources.phase>
       </properties>
