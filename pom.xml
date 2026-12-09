@@ -1918,7 +1918,7 @@ along with nmw-oss-parent.  If not, see <https://www.gnu.org/licenses/>.
           </execution>
           <!--
             Sets the current build time in UTC.  Must be used with caution.
-            This must not affect the resulting artifacts otherwise they will no longer be reprodicible.
+            This must not affect the resulting artifacts otherwise they will no longer be reproducible.
             It may, however, to be used for things like logging or Tomcat parallel deployment versions.
           -->
           <execution>
